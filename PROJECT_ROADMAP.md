@@ -1,3 +1,19 @@
+# Latest verified checkpoint — dependency-pinned Production Hardening V1 (2026-12-18)
+
+**Branch/HEAD:** `feature/production-hardening-v1` / `c00e04273a7b9c1108152eb3a04c4dea3e13145e`. **PR #17** remains open, draft, and stacked on Adaptive Scheduling V1 (#16). Exact-head code CI #568 is currently running. Baseline security headers previously passed exact-head CI #565 ([run](https://github.com/mohith-krishnaa/personal-os/actions/runs/50337008930)); the preceding roadmap update passed CI #566 ([run](https://github.com/mohith-krishnaa/personal-os/actions/runs/50337808791)).
+
+Production Hardening V1 now adds baseline Vercel response headers, preserves the reminder cron, pins direct npm dependency versions, commits `package-lock.json`, and switches CI to `npm ci`. The lockfile was generated with free npm registry packages; npm reported 0 vulnerabilities. No paid service, provider key, schema migration, or production Supabase mutation was used.
+
+All code milestones (Analytics, AI Assistant, Research Agent, Adaptive Scheduling, and baseline Production Hardening) are represented in separate feature PRs, with previous exact-head code checks passing. The PR stack remains draft and unmerged.
+
+**External deployment check remains:** Vercel preview/runtime headers have not been observed on an actual deployment, and CSP remains deferred until Supabase/Ollama origins are confirmed.
+
+**Acceptance blockers:** both production project `gujzvkyytxsnervovvrt` and free `personal-os-acceptance` currently report `INACTIVE`. The last known free target was a clean migration replay, not a restored production copy. Still required: owner-controlled complete backup, manifest verification, successful isolated restore, customization/conflict review, and authenticated two-owner PostgREST acceptance. Do not wake or alter production, and do not merge the stack before the gates pass. The free acceptance target must be safely resumed or replaced before isolated acceptance can proceed.
+
+**Remaining project work:** exact-head CI #568 result; Vercel preview header observation; owner-controlled backup/restore and acceptance gates; product decision on recurring timezone/DST semantics. Continue with free resources and keep production Supabase read-only.
+
+---
+
 # Latest verified checkpoint — Production Hardening V1 (2026-12-18)
 
 **Branch/HEAD:** `feature/production-hardening-v1` / `d64c776e9cd319b19b8df4fff699331f14d7ea43`. **PR #17** is open, draft, stacked on Adaptive Scheduling V1 (#16). **Exact-head CI #565 passed**: isolated PostgREST preflight, PostgreSQL migration replay/RLS and hierarchy checks, application tests, typecheck, production build, and Vercel header configuration regression test ([run](https://github.com/mohith-krishnaa/personal-os/actions/runs/50337008930)).
