@@ -28,6 +28,7 @@ function validateRecurrenceInput(input: RecurrenceInput) {
 
 export type CreateTaskInput = {
   title: string
+  description?: string | null
   priority?: TaskPriority
   estimated_minutes?: number | null
   due_at?: string | null
@@ -63,6 +64,8 @@ export async function createTaskForUser(
   if (!userId) throw new Error('Unauthorized')
   const title = input.title.trim()
   if (!title) throw new Error('Task title is required.')
+  const description = input.description?.trim() ?? null
+  if (description && description.length > 2_000) throw new Error('Task description must be 2,000 characters or fewer.')
   if (input.estimated_minutes != null && (!Number.isFinite(input.estimated_minutes) || input.estimated_minutes <= 0)) throw new Error('Estimated minutes must be greater than zero.')
   if (input.scheduled_start && input.scheduled_end && input.scheduled_end <= input.scheduled_start) throw new Error('Scheduled end must be after scheduled start.')
   validateRecurrenceInput(input)
@@ -73,6 +76,7 @@ export async function createTaskForUser(
     project_id: input.project_id ?? null,
     parent_task_id: input.parent_task_id ?? null,
     title,
+    description,
     priority: input.priority ?? 'MEDIUM',
     estimated_minutes: input.estimated_minutes ?? null,
     due_at: input.due_at ?? null,
@@ -269,4 +273,3 @@ export async function setTaskStatus(id: string, status: TaskStatus) {
   if (!user) throw new Error('Unauthorized')
   return setTaskStatusForUser(supabase, user.id, id, status)
 }
-
