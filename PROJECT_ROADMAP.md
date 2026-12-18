@@ -1,3 +1,13 @@
+# Latest verified checkpoint — Research Agent V1 on free public sources (2026-12-18)
+
+**Branch/HEAD:** `feature/research-agent-v1` / `fe7d4abe93ed1ef2a7327c0ad345e1c4748696f0`. **PR #15** is draft and stacked on AI Assistant V1 (#14), Analytics V1 (#13), and Organization V1 (#11). **Exact-head CI #561 passed**: migration/RLS and hierarchy checks, full application tests, typecheck, and production build ([run](https://github.com/mohith-krishnaa/personal-os/actions/runs/50332819447)).
+
+Research Agent V1 searches up to five English Wikipedia sources and uses local Ollama to produce source-linked findings. The user question goes to Wikimedia; question and article extracts go to local Ollama. Personal OS does not persist the research query or result. This uses no paid service, API key, database migration, or production write. The current version does not search the full web; verify important claims at the linked articles.
+
+**Remaining project work:** Adaptive Scheduling V1 and production hardening remain queued. Organization V1 still needs owner-controlled complete backup, successful isolated restore, customization/conflict review, and authenticated two-owner PostgREST acceptance. The existing free acceptance project is a clean migration replay, not a restored production copy. Keep production Supabase read-only and all feature PRs unmerged until gates pass.
+
+---
+
 # Latest verified checkpoint — AI Assistant V1 on free local inference (2026-12-18)
 
 **Branch/HEAD:** `feature/ai-assistant-v1` / `232b3f939c9fb5db8ed5effdfa11b7744051e886`. **PR #14** is open and draft, stacked on Analytics V1 (#13) and Organization V1 (#11). **Exact-head CI #559 passed**: isolated PostgREST preflight, migration replay/RLS and hierarchy checks, application tests, typecheck, and production build ([run](https://github.com/mohith-krishnaa/personal-os/actions/runs/50328474193)).
