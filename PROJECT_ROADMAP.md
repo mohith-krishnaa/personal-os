@@ -1,3 +1,17 @@
+# Latest verified checkpoint — Production Hardening V1 (2026-12-18)
+
+**Branch/HEAD:** `feature/production-hardening-v1` / `d64c776e9cd319b19b8df4fff699331f14d7ea43`. **PR #17** is open, draft, stacked on Adaptive Scheduling V1 (#16). **Exact-head CI #565 passed**: isolated PostgREST preflight, PostgreSQL migration replay/RLS and hierarchy checks, application tests, typecheck, production build, and Vercel header configuration regression test ([run](https://github.com/mohith-krishnaa/personal-os/actions/runs/50337008930)).
+
+Production Hardening V1 adds baseline Vercel security response headers and preserves the existing reminder cron. No paid service, migration, or production Supabase write was introduced. CSP remains deferred until deployment origins are verified; actual preview/runtime header behavior still needs an external deployment check. Dependency versions are currently `latest` with no committed lockfile; make dependency resolution repeatable before declaring hardening complete.
+
+All planned application milestones (Analytics, AI Assistant, Research Agent, Adaptive Scheduling, and baseline Production Hardening) now exist as separate PRs in the stack. All exact-head code CI runs have passed; PRs remain draft and unmerged.
+
+**Acceptance blockers:** production project `gujzvkyytxsnervovvrt` and free `personal-os-acceptance` are both currently paused/inactive, so no current database reads or isolated application checks can run. The last known free target was a clean migration replay, not a restored production copy. Still required: owner-controlled complete backup, manifest verification, successful isolated restore, customization/conflict review, and authenticated two-owner PostgREST acceptance. Do not restore/alter production or merge the stack before these gates pass. The free acceptance project must be safely resumed or replaced before isolated acceptance can continue.
+
+**Remaining product/release checks:** preview/runtime response-header observation; repeatable dependency lockfile; owner decision on recurring timezone/DST semantics; acceptance gates above. Continue free-only implementation and keep production Supabase read-only.
+
+---
+
 # Latest verified checkpoint — Adaptive Scheduling V1 (2026-12-18)
 
 **Branch/HEAD:** `feature/adaptive-scheduling-v1` / `6d20c727af42d8b9971afd677531c58cd97b5535`. **PR #16** is draft and stacked on Research Agent V1 (#15), AI Assistant V1 (#14), and Analytics V1 (#13). **Exact-head CI #563 passed**: migration/RLS and hierarchy checks, application tests, typecheck, and production build ([run](https://github.com/mohith-krishnaa/personal-os/actions/runs/50335475094)).
