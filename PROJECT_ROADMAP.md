@@ -1,3 +1,15 @@
+# Latest verified checkpoint — Adaptive Scheduling V1 (2026-12-18)
+
+**Branch/HEAD:** `feature/adaptive-scheduling-v1` / `6d20c727af42d8b9971afd677531c58cd97b5535`. **PR #16** is draft and stacked on Research Agent V1 (#15), AI Assistant V1 (#14), and Analytics V1 (#13). **Exact-head CI #563 passed**: migration/RLS and hierarchy checks, application tests, typecheck, and production build ([run](https://github.com/mohith-krishnaa/personal-os/actions/runs/50335475094)).
+
+Adaptive Scheduling V1 drafts deadline-aware slots around user-selected local workdays and existing task schedules. It uses the existing task estimates and fields, adds no migration or paid service, and saves a slot only when the signed-in user approves it. Parent tasks with subtasks are left out; backlog tasks are optional.
+
+Research Agent V1 is also implemented on its own draft PR using the free Wikimedia API and local Ollama. AI Assistant and Analytics remain draft PRs. The roadmap now has all four planned application milestones represented in separate feature PRs.
+
+**Remaining gates:** production hardening and Organization V1 acceptance. The free `personal-os-acceptance` project is a clean migration replay, not a restored production copy. Owner-controlled complete backup, successful isolated restore, customization/conflict review, and authenticated two-owner PostgREST acceptance are still required before merging the stack. Keep production Supabase read-only and do not merge until those gates pass.
+
+---
+
 # Latest verified checkpoint — Research Agent V1 on free public sources (2026-12-18)
 
 **Branch/HEAD:** `feature/research-agent-v1` / `fe7d4abe93ed1ef2a7327c0ad345e1c4748696f0`. **PR #15** is draft and stacked on AI Assistant V1 (#14), Analytics V1 (#13), and Organization V1 (#11). **Exact-head CI #561 passed**: migration/RLS and hierarchy checks, full application tests, typecheck, and production build ([run](https://github.com/mohith-krishnaa/personal-os/actions/runs/50332819447)).
