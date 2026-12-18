@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { generateLocalAssistantResponse, getLocalOllamaBaseUrl, listLocalModels, LocalModelUnavailableError } from './ollama'
+import { generateLocalAssistantResponse, generateLocalResearchResponse, getLocalOllamaBaseUrl, listLocalModels, LocalModelUnavailableError } from './ollama'
 
 test('Ollama endpoint only permits local loopback servers', () => {
   assert.equal(getLocalOllamaBaseUrl('http://localhost:11434'), 'http://localhost:11434')
@@ -34,4 +34,18 @@ test('Ollama requests JSON-only, non-streaming output and validates the result',
 test('model listing reports an unavailable local service without leaking endpoint details', async () => {
   const fetcher: typeof fetch = async () => { throw new Error('connection refused') }
   await assert.rejects(() => listLocalModels(fetcher, 'http://127.0.0.1:11434'), /Start Ollama locally/)
+})
+
+test('local research generation returns only validated source citations', async () => {
+  const source = { id: 'wiki:42', title: 'Solar cell', url: 'https://en.wikipedia.org/wiki/Solar_cell', extract: 'A solar cell converts light.' }
+  const fetcher: typeof fetch = async (input, init) => {
+    assert.equal(String(input), 'http://127.0.0.1:11434/api/chat')
+    const body = JSON.parse(String(init?.body))
+    assert.equal(body.stream, false)
+    assert.ok(body.format.properties.findings)
+    assert.match(body.messages[1].content, /wiki:42/)
+    return Response.json({ message: { content: JSON.stringify({ findings: [{ text: 'Solar cells convert light to electricity.', sourceIds: ['wiki:42'] }] }) } })
+  }
+  const result = await generateLocalResearchResponse('local-model:latest', 'How do cells work?', [source], fetcher, 'http://127.0.0.1:11434')
+  assert.equal(result.findings[0].sourceIds[0], 'wiki:42')
 })
