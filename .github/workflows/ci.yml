@@ -33,7 +33,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: npm install
+      - run: npm ci
       - name: Run isolated PostgREST acceptance preflight tests
         run: npm run test:acceptance:preflight
       - name: Install PostgreSQL client
