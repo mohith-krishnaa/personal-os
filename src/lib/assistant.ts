@@ -68,6 +68,7 @@ export function isValidLocalModelName(value: string) {
 }
 
 export function buildAssistantPrompt(mode: AssistantMode, text: string, selectedTask: AssistantContextTask | null, tasks: AssistantContextTask[]) {
+  if (mode === 'briefing') {
     return [
       'Prepare a concise daily briefing from the JSON task list below.',
       'Return one practical summary and up to 5 focusTaskIds chosen only from the supplied task IDs.',
