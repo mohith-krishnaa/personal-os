@@ -49,7 +49,7 @@ export function validateAssistantRequest(value: unknown): { mode: AssistantMode;
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid assistant request.')
   const input = value as Record<string, unknown>
   if (!['brain_dump', 'breakdown', 'briefing'].includes(String(input.mode))) throw new Error('Choose a supported assistant action.')
-  if (typeof input.model !== 'string' || !/^[\w./:-]{1,100}$/.test(input.model)) throw new Error('Choose a valid local model.')
+  if (typeof input.model !== 'string' || !isValidLocalModelName(input.model)) throw new Error('Choose a valid local model.')
   const mode = input.mode as AssistantMode
   const text = typeof input.text === 'string' ? input.text.trim() : ''
   if (mode === 'brain_dump' && (!text || text.length > 4000)) throw new Error('A brain dump must be between 1 and 4,000 characters.')
@@ -59,8 +59,15 @@ export function validateAssistantRequest(value: unknown): { mode: AssistantMode;
   return { mode, model: input.model, text, taskId }
 }
 
+export function isValidLocalModelName(value: string) {
+  if (!/^[\w./:-]{1,100}$/.test(value)) return false
+  const [name, tag] = value.split(':')
+  if (name.split('/').some(part => !part || part === '.' || part === '..')) return false
+  if (name.includes('/') && name.split('/')[0].includes('.')) return false
+  return tag === undefined || /^[\w.-]+$/.test(tag)
+}
+
 export function buildAssistantPrompt(mode: AssistantMode, text: string, selectedTask: AssistantContextTask | null, tasks: AssistantContextTask[]) {
-  if (mode === 'briefing') {
     return [
       'Prepare a concise daily briefing from the JSON task list below.',
       'Return one practical summary and up to 5 focusTaskIds chosen only from the supplied task IDs.',

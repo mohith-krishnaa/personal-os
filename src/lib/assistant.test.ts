@@ -23,7 +23,7 @@ test('assistant result validates task suggestions and restricts focus to supplie
   const taskId = '7d4514c7-a31d-4bd0-8c4c-222222222222'
   const result = parseAssistantResult(JSON.stringify({
     summary: 'Start with the report outline.',
-    tasks: [{ title: 'Draft the outline', description: null, estimated_minutes: 30 }],
+    tasks: [],
     focusTaskIds: [taskId],
   }), 'briefing', new Set([taskId]))
   assert.equal(result.tasks[0].estimated_minutes, 30)

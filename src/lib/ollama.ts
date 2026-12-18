@@ -1,4 +1,4 @@
-import { ASSISTANT_RESPONSE_SCHEMA, buildAssistantPrompt, parseAssistantResult, type AssistantContextTask, type AssistantMode } from './assistant'
+import { ASSISTANT_RESPONSE_SCHEMA, buildAssistantPrompt, isValidLocalModelName, parseAssistantResult, type AssistantContextTask, type AssistantMode } from './assistant'
 
 export class LocalModelUnavailableError extends Error {}
 
@@ -32,7 +32,7 @@ export async function listLocalModels(fetcher: typeof fetch = fetch, baseUrl = g
   if (!payload || typeof payload !== 'object' || !Array.isArray((payload as Record<string, unknown>).models)) return []
   return ((payload as { models: unknown[] }).models)
     .map(model => model && typeof model === 'object' && typeof (model as Record<string, unknown>).name === 'string' ? (model as { name: string }).name : null)
-    .filter((name): name is string => name !== null && /^[\w./:-]{1,100}$/.test(name))
+    .filter((name): name is string => name !== null && isValidLocalModelName(name))
     .sort((a, b) => a.localeCompare(b))
 }
 
