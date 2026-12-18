@@ -645,6 +645,7 @@ function validTaskCreatePayload() {
     project_id: null,
     parent_task_id: null,
     title: 'New task',
+    description: null,
     priority: 'MEDIUM',
     estimated_minutes: null,
     due_at: null,
@@ -803,4 +804,3 @@ test('setTaskStatusForUser rethrows a recurrence unique violation when no matchi
   ])
   assert.equal(remainingPlans(), 0)
 })
-
