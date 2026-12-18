@@ -1,3 +1,15 @@
+# Latest verified checkpoint — AI Assistant V1 on free local inference (2026-12-18)
+
+**Branch/HEAD:** `feature/ai-assistant-v1` / `232b3f939c9fb5db8ed5effdfa11b7744051e886`. **PR #14** is open and draft, stacked on Analytics V1 (#13) and Organization V1 (#11). **Exact-head CI #559 passed**: isolated PostgREST preflight, migration replay/RLS and hierarchy checks, application tests, typecheck, and production build ([run](https://github.com/mohith-krishnaa/personal-os/actions/runs/50328474193)).
+
+AI Assistant V1 adds local Ollama workflows for brain dumps, task breakdown, and daily briefings. It uses no paid model provider, API key, database migration, or production mutation. Suggested tasks require explicit user approval before saving. Personal OS and Ollama must run on the same computer. Production Supabase remains untouched.
+
+**Organization V1 remains gated:** the free `personal-os-acceptance` project is a clean replay, not a restored production copy. Owner-controlled complete backup, successful isolated restore, conflict/customization review, and authenticated two-owner PostgREST acceptance remain required before merging #11, #13, or #14. No free connected export/restore workflow is available for us to complete that owner-controlled step. Keep production read-only.
+
+**Queued after AI Assistant V1:** Research Agent V1, Adaptive Scheduling, then production hardening. Continue using free/local resources and update GitHub after each milestone.
+
+---
+
 # Latest verified checkpoint — zero-cost isolated validation and foreign-key index hardening (2026-11-27)
 
 **Branch/HEAD:** `feature/organization-v1` / `791f5f42f90969a5f76406ba2ad897c486ee8816`.  
