@@ -1,3 +1,19 @@
+# Latest verified checkpoint — Production Hardening and repeatable builds (2026-12-18)
+
+**Code/test HEAD:** `710e37507ab31a8aec90a97b98acf62eeeaa3e85`, verified by exact-head CI #569 ([run](https://github.com/mohith-krishnaa/personal-os/actions/runs/50339348349)). The same source tree and consolidated checkpoint passed CI #570 ([run](https://github.com/mohith-krishnaa/personal-os/actions/runs/50339691877)) and CI #571 ([run](https://github.com/mohith-krishnaa/personal-os/actions/runs/50340162495)). The prior roadmap revision passed CI #572 ([run](https://github.com/mohith-krishnaa/personal-os/actions/runs/50340588326)); the latest inventory checkpoint passed exact-head CI #573 ([run](https://github.com/mohith-krishnaa/personal-os/actions/runs/50341114104)). The consolidated checkpoint passed exact-head CI #571 ([run](https://github.com/mohith-krishnaa/personal-os/actions/runs/50340162495)). PR #17 is open, draft, and stacked on Adaptive Scheduling V1 (#16).
+
+The hardening branch adds baseline Vercel response headers while preserving the reminder cron, pins every direct npm dependency, commits `package-lock.json`, and uses `npm ci`. CI #569 passed installation, isolated PostgREST preflight, PostgreSQL migration/RLS replay, hierarchy checks, all application tests, typecheck, and production build. Lockfile generation used free npm packages and reported zero vulnerabilities. No paid service, key, migration, or production database write was introduced. Header configuration also passed CI #565 ([run](https://github.com/mohith-krishnaa/personal-os/actions/runs/50337008930)).
+
+All planned code milestones (Analytics, AI Assistant, Research Agent, Adaptive Scheduling, and baseline Production Hardening) are represented in separate feature PRs. The PR stack remains draft and unmerged.
+
+**Deployment check:** Vercel returned no project connected to this repository, so actual preview/runtime response headers have not been observed. CSP remains deferred until deployment origins for Supabase and local Ollama are known.
+
+**Acceptance boundary:** production project `gujzvkyytxsnervovvrt` remains `INACTIVE` and untouched. The free `personal-os-acceptance` project is now `ACTIVE_HEALTHY` after resuming it via Supabase's Free project restore flow. Read-only checks found 28 repository migrations plus the `restore_source_rls_auto_enable` setup entry in Supabase migration history, 11 public tables all with RLS enabled, and zero application rows. Supabase checks completed across security, performance, and health; there were no security findings. The 23 performance findings are informational unused-index notices on this empty database. This project remains a clean migration replay, not a restored production copy. Still required before merge: owner-controlled complete backup, manifest verification, successful isolated restoration of that backup, customization/conflict review, and authenticated two-owner PostgREST acceptance. Do not restore or alter production or merge the stack before those gates pass.
+
+**Remaining work:** verify the resumed test project's health and inventory; actual deployment header observation; owner-controlled backup/restore and acceptance gates; product decision on recurring timezone/DST semantics. Continue free-only and keep production read-only.
+
+---
+
 # Latest verified checkpoint — Adaptive Scheduling V1 (2026-12-18)
 
 **Branch/HEAD:** `feature/adaptive-scheduling-v1` / `6d20c727af42d8b9971afd677531c58cd97b5535`. **PR #16** is draft and stacked on Research Agent V1 (#15), AI Assistant V1 (#14), and Analytics V1 (#13). **Exact-head CI #563 passed**: migration/RLS and hierarchy checks, application tests, typecheck, and production build ([run](https://github.com/mohith-krishnaa/personal-os/actions/runs/50335475094)).

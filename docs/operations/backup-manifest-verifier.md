@@ -71,7 +71,7 @@ The current source migration baseline is:
 20260905162251
 ~~~
 
-The current repository has 27 numbered migrations. The verifier does not hardcode those 27 values; it reads the exact filenames from the checkout and requires the manifest to match them. Create the manifest from the same commit that will be used for verification.
+The current feature branch has 28 numbered migrations (verified 2026-12-19). Earlier source snapshots in this document recorded 27; those counts are historical. The verifier does not hardcode the migration count; it reads the exact filenames from the checkout and requires the manifest to match them. Create the manifest from the same commit that will be used for verification.
 
 Required extension names:
 - \`pg_stat_statements\`
