@@ -17,7 +17,7 @@
 - Adaptive Scheduling — implemented and pushed.
 - Security issue #6 — remediated in migration `20260905163000_restrict_rls_auto_enable_execute.sql`; live Supabase verification must be re-run.
 - Open GitHub issue backlog — not re-verified in this checkpoint.
-- Latest verified remote CI: GitHub Actions succeeded for pushed commit `a15a7fa`. Hardening changes pass locally: 23 tests, `npx tsc --noEmit`, `npm run build`, `npm ci --dry-run --ignore-scripts`, and `npm audit --omit=dev --audit-level=high` (0 vulnerabilities). The pushed hardening commit still needs its own CI run before release.
+- Production-hardening implementation commit `21e02c8` is pushed to `main`; its GitHub Actions run `52803990737` succeeded. Local checks also pass: 23 tests, `npx tsc --noEmit`, `npm run build`, `npm ci --dry-run --ignore-scripts`, and `npm audit --omit=dev --audit-level=high` (0 vulnerabilities).
 - Hardening work now includes SSRF-safe bounded research fetching, bounded request bodies, owner-consistency database guards, organization migration repairs, browser security headers, pinned dependencies, and additional regression tests.
 - The hardening migration has not been applied. No linked Supabase project/configuration was available in this workspace, so live schema, backup/PITR, restore, and deployed-header checks remain unverified.
 - Recurrence remains UTC-based; reminder timezone names are validated, but end-to-end user-local DST behavior is still open. See `docs/production-hardening.md` for the operator checklist.

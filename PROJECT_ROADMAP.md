@@ -129,7 +129,7 @@ PERSONAL OS
 - [x] Review visible foreign-key indexes and add the missing checklist owner/filter index; live query-plan review remains pending.
 - [ ] Complete user-local timezone/DST semantics for recurrence and reminders; currently recurrence advances in UTC.
 - [~] Add regression coverage: SSRF/address filtering, bounded request bodies, and reminder timezone validation are covered; broader product-flow integration coverage remains.
-- [ ] Verify GitHub Actions on the commit containing the hardening changes; the latest pushed commit `a15a7fa` is green.
+- [x] Verify GitHub Actions on hardening commit `21e02c8`; run `52803990737` succeeded.
 - [x] Add common browser security headers and document the deployed-origin verification; CSP/HSTS are intentionally deferred pending domain review.
 
 ### P2 — Operations and recovery
