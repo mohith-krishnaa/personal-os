@@ -8,7 +8,7 @@ type Frequency = 'NONE' | 'DAILY' | 'WEEKLY' | 'MONTHLY'
 
 const weekdayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
-export default function TaskEditor() {
+export default function TaskEditor({ projects }: { projects: { id: string; title: string }[] }) {
   const [open, setOpen] = useState(false)
   const [title, setTitle] = useState('')
   const [priority, setPriority] = useState<TaskPriority>('MEDIUM')
@@ -18,6 +18,7 @@ export default function TaskEditor() {
   const [interval, setInterval] = useState('1')
   const [weekdays, setWeekdays] = useState<number[]>([])
   const [monthDay, setMonthDay] = useState('')
+  const [projectId, setProjectId] = useState<string | undefined>(undefined)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -56,6 +57,7 @@ export default function TaskEditor() {
         estimated_minutes: minutes ? Number(minutes) : null,
         due_at: dueAt ? new Date(dueAt).toISOString() : null,
         recurrence_rule: buildRecurrence(),
+        project_id: projectId ?? undefined,
       })
       setTitle(''); setMinutes(''); setDueAt(''); setPriority('MEDIUM'); setFrequency('NONE'); setInterval('1'); setWeekdays([]); setMonthDay(''); setOpen(false)
     } catch (err) {
@@ -88,6 +90,23 @@ export default function TaskEditor() {
     </div>}
 
     {frequency === 'MONTHLY' && <input type="number" min="1" max="31" value={monthDay} onChange={e => setMonthDay(e.target.value)} placeholder="Day of month (defaults to due date)" aria-label="Day of month" style={{ background: '#0b0d10', color: '#f4f4f5', border: '1px solid #303640', borderRadius: 9, padding: 9 }} />}
+
+    {/* Project selector */}
+    <div style={{ margin: '8px 0' }}>
+      <label style={{ color: '#8b949e', fontSize: 12, marginBottom: 4 }} aria-label="Project">
+        Project:
+        <select
+          value={projectId ?? ''}
+          onChange={e => setProjectId(e.target.value as string)}
+          style={{ background: '#0b0d10', color: '#f4f4f5', border: '1px solid #303640', borderRadius: 9, padding: 9 }}
+        >
+          <option value="">No project</option>
+          {projects.map(project => (
+            <option key={project.id} value={project.id}>{project.title}</option>
+          ))}
+        </select>
+      </label>
+    </div>
 
     {error && <div role="alert" style={{ color: '#ff7b72', fontSize: 13 }}>{error}</div>}
     <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><button type="button" onClick={() => setOpen(false)} style={{ background: 'transparent', color: '#8b949e', border: '1px solid #303640', borderRadius: 9, padding: '9px 13px' }}>Cancel</button><button disabled={loading || !title.trim()} style={{ background: '#f4f4f5', color: '#090a0c', border: 0, borderRadius: 9, padding: '9px 13px', fontWeight: 700 }}>{loading ? 'Saving…' : 'Create task'}</button></div>

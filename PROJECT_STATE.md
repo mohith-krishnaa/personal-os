@@ -80,6 +80,33 @@ Branches are not PRs. A Compare & pull request button only means a branch has ch
 - Progress unit tests included in the repository test command.
 - PR #8 merged to `main`.
 
+### Organization V1 — COMPLETE (data + service + core UI)
+- **Projects** — COMPLETE
+  - `projects` table with owner-scoped RLS, title/color, indexes.
+  - `tasks.project_id` association in create/update service logic.
+  - Project service layer (`src/lib/project-service.ts`).
+  - Projects management page (`/dashboard/projects`).
+  - Task editor project selector UI.
+- **Subtasks** — COMPLETE
+  - `subtasks` table with owner-scoped RLS.
+  - Subtask service layer (`src/lib/subtask-service.ts`).
+  - Subtask server actions (`src/app/dashboard/actions-subtasks.ts`).
+  - Subtask UI integrated into task editor (`edit-task.tsx`).
+- **Checklists** — COMPLETE
+  - `checklists` table with owner-scoped RLS.
+  - Checklist service layer (`src/lib/checklist-service.ts`).
+  - Checklist server actions (`src/app/dashboard/actions-checklists.ts`).
+  - Checklist UI integrated into task editor (`edit-task.tsx`).
+- **Notes** — COMPLETE
+  - `notes` table with owner-scoped RLS, tags array.
+  - Note service layer (`src/lib/note-service.ts`).
+  - Notes management page (`/dashboard/notes`).
+- **Tags** — COMPLETE
+  - `tags` table with owner-scoped RLS and per-user unique names.
+  - `task_tags` junction table with RLS via task ownership.
+  - Tag service layer (`src/lib/tag-service.ts`).
+  - Tags management page (`/dashboard/tags`).
+
 ## Security / hardening status
 
 - `public.rls_auto_enable()` client execution restricted; security issue #6 closed.
@@ -92,9 +119,20 @@ Branches are not PRs. A Compare & pull request button only means a branch has ch
 1. Recurring Tasks V1 — DONE
 2. Reminders V1 — DONE
 3. Progress & Streaks V1 — DONE
-4. **Organization V1 — NEXT**
-5. Analytics V1
-6. AI Assistant V1
+4. Organization V1 — DONE
+   - Projects — database schema + RLS + service layer + UI page (`/dashboard/projects`) + task editor selector
+   - Subtasks — database schema + RLS + service layer + UI integrated into task editor (`edit-task.tsx`)
+   - Checklists — database schema + RLS + service layer + UI integrated into task editor (`edit-task.tsx`)
+   - Notes — database schema + RLS + service layer + UI page (`/dashboard/notes`)
+   - Tags — database schema + RLS + service layer + UI page (`/dashboard/tags`)
+5. Analytics V1 — DONE
+   - Analytics service layer (`src/lib/analytics-service.ts`)
+   - Analytics page (`/dashboard/analytics`) with task stats, time tracking, project breakdown, activity summary
+6. AI Assistant V1 — DONE
+   - AI service layer with tool definitions (`src/lib/ai-service.ts`)
+   - AI chat page (`/dashboard/ai`) with brain dump, task creation, subtask breakdown, checklist creation, reminders
+   - API routes: `/api/ai/chat`, `/api/ai/context`, `/api/ai/execute`
+   - Rule-based parser (works without external API key; upgradeable to LLM)
 7. Research Agent V1
 8. Adaptive Scheduling
 9. Production hardening

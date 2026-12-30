@@ -7,7 +7,13 @@
 
 **Completed:** Core productivity, Recurring Tasks V1, Reminders V1, and Progress & Streaks V1.
 
-**Next:** Organization V1 — improve task structure before adding analytics/AI.
+**Completed:** Organization V1 — projects, subtasks, checklists, notes, and tags.
+
+**Completed:** Analytics V1 — task stats, time tracking, project breakdown, activity summary (`/dashboard/analytics`).
+
+**Completed:** AI Assistant V1 — brain dump → tasks, task breakdown, checklist creation, reminders (`/dashboard/ai`).
+
+**Next:** Research Agent V1.
 
 ## Mind map
 
