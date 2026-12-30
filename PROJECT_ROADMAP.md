@@ -13,7 +13,9 @@
 
 **Completed:** AI Assistant V1 — brain dump → tasks, task breakdown, checklist creation, reminders (`/dashboard/ai`).
 
-**Next:** Research Agent V1.
+**Completed:** Research Agent V1 — web research, source extraction, source-backed answers (`/dashboard/research`).
+
+**Next:** Adaptive Scheduling.
 
 ## Mind map
 

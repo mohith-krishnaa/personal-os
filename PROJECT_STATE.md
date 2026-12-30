@@ -133,7 +133,13 @@ Branches are not PRs. A Compare & pull request button only means a branch has ch
    - AI chat page (`/dashboard/ai`) with brain dump, task creation, subtask breakdown, checklist creation, reminders
    - API routes: `/api/ai/chat`, `/api/ai/context`, `/api/ai/execute`
    - Rule-based parser (works without external API key; upgradeable to LLM)
-7. Research Agent V1
+7. Research Agent V1 — DONE
+   - Research service layer (`src/lib/research-service.ts`)
+   - Database: research_sessions, research_sources, research_results with owner-scoped RLS
+   - Web search via DuckDuckGo HTML (`/api/research/search`)
+   - Content extraction from URLs (`/api/research/extract`)
+   - Save research answers with citations (`/api/research/result`)
+   - Research management page (`/dashboard/research`)
 8. Adaptive Scheduling
 9. Production hardening
 
