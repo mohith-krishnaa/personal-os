@@ -1,19 +1,23 @@
 # Personal-OS — Persistent Project State
 
 > Canonical recovery checkpoint. Read this before making project claims or changes.
-> Last verified: 2026-09-05.
+> Last reconciled: 2026-12-30.
 
 ## Current verified state
 
 - Stable integration branch: `main`
-- Current `main` commit: `b25e4250816a785e9e4dbc5bf124d72d34b9a476` (`fix: restrict rls_auto_enable client execution`).
-- Recurring Tasks V1 — **merged** (PR #5).
-- Reminders V1 — **merged** (PR #7).
-- Progress & Streaks V1 — **merged** (PR #8).
-- Security issue #6 — **closed/completed** after client execution was revoked for `public.rls_auto_enable()` and security verification reported 0 lints.
-- Open GitHub issue backlog — **0** at last verification.
-- Latest verified CI on `main` — **successful**; tests and production build passed.
-- No feature branch is currently required for the completed Progress & Streaks milestone.
+- Latest local and pushed commit: `779aab6` (`feat: complete Adaptive Scheduling - task history analysis, workload prediction, overload risk detection, productivity patterns, adaptive scheduling`).
+- Recurring Tasks V1 — implemented and pushed.
+- Reminders V1 — implemented and pushed.
+- Progress & Streaks V1 — implemented and pushed.
+- Organization V1 — implemented and pushed.
+- Analytics V1 — implemented and pushed.
+- AI Assistant V1 — implemented and pushed.
+- Research Agent V1 — implemented and pushed.
+- Adaptive Scheduling — implemented and pushed.
+- Security issue #6 — remediated in migration `20260905163000_restrict_rls_auto_enable_execute.sql`; live Supabase verification must be re-run.
+- Open GitHub issue backlog — not re-verified in this checkpoint.
+- Latest local verification: `npm test` passes 13 tests and `npm run build` passes; GitHub Actions and live Supabase remain to be re-verified.
 
 ## Source-of-truth hierarchy
 
@@ -184,23 +188,40 @@ mindmap
       Dashboard
       Batched loading
       Tests + RLS
-    Organization V1 [NEXT]
+    Organization V1 [DONE]
+      Projects
       Subtasks
       Checklists
-      Projects
       Notes
       Tags
-      Attachments [evaluate separately]
-    Analytics [PLANNED]
-    AI Assistant [LATER]
-    Research Agent [LATER]
-    Adaptive Scheduling [FUTURE]
-    Production Hardening [ONGOING]
-      Security
-      CI
-      Migrations
+    Analytics V1 [DONE]
+      Task stats
+      Time tracking
+      Project breakdown
+      Activity summary
+    AI Assistant V1 [DONE]
+      Brain dump to tasks
+      Task breakdown
+      Checklist creation
+      Validated tool actions
+    Research Agent V1 [DONE]
+      Web search
+      Source extraction
+      Citations
+      Research sessions
+    Adaptive Scheduling [DONE]
+      Duration learning
+      Workload prediction
+      Overload detection
+      Productivity patterns
+      Reschedule suggestions
+    Production Hardening [NEXT]
+      Live migration verification
+      Foreign-key index review
+      Timezone/DST completion
+      Expanded tests
       Observability
-      Backups
+      Backups/recovery
 ```
 
 ## Definition of done — every feature

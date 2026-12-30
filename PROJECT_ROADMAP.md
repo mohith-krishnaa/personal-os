@@ -1,7 +1,7 @@
 # Personal OS — Project Roadmap & Mind Map
 
 > Single source of truth for project direction. Verify GitHub/Supabase/CI before making claims.
-> Last reconciled: 2026-09-05.
+> Last reconciled: 2026-12-30.
 
 ## Current position
 
@@ -44,35 +44,43 @@ PERSONAL OS
 │   ├── Current + longest streaks
 │   └── Batched dashboard loading
 │
-├── ORGANIZATION [NEXT]
+├── ORGANIZATION [DONE]
 │   ├── Projects
 │   ├── Subtasks
 │   ├── Checklists
 │   ├── Notes
 │   └── Tags
 │
-├── ANALYTICS [PLANNED]
-│   ├── Daily / Weekly / Monthly reviews
+├── ANALYTICS [DONE]
+│   ├── Task and completion stats
 │   ├── Planned vs actual time
-│   ├── Completion + progress trends
-│   └── Behavioral insights
+│   ├── Project breakdown
+│   └── Activity summary
 │
-├── AI ASSISTANT [LATER]
+├── AI ASSISTANT [DONE]
 │   ├── Brain dump → tasks
 │   ├── Task breakdown
-│   ├── Daily briefing / review
+│   ├── Checklist creation
 │   └── Validated tool-based actions
 │
-├── RESEARCH AGENT [LATER]
-│   ├── Web research
+├── RESEARCH AGENT [DONE]
+│   ├── Web search
 │   ├── Source extraction
-│   └── Source-backed resources
+│   └── Source-backed citations
 │
-└── ADAPTIVE PERSONAL OS [FUTURE]
-    ├── Learn actual duration
-    ├── Detect overload/procrastination
-    ├── Predict workload
-    └── Adapt schedules from behavior
+├── ADAPTIVE PERSONAL OS [DONE]
+│   ├── Learn actual duration
+│   ├── Detect overload/procrastination
+│   ├── Predict workload
+│   └── Adapt schedules from behavior
+│
+└── PRODUCTION HARDENING [NEXT]
+    ├── Live Supabase migration verification
+    ├── Foreign-key indexes and performance
+    ├── Timezone/DST completion
+    ├── Expanded tests and CI
+    ├── Observability
+    └── Backups and recovery
 ```
 
 ## Execution order
@@ -80,12 +88,12 @@ PERSONAL OS
 1. Recurring Tasks V1 — DONE
 2. Reminders V1 — DONE
 3. Progress & Streaks V1 — DONE
-4. **Organization V1 — NEXT**
-5. Analytics V1
-6. AI Assistant V1
-7. Research Agent V1
-8. Adaptive Scheduling
-9. Production hardening
+4. Organization V1 — DONE
+5. Analytics V1 — DONE
+6. AI Assistant V1 — DONE
+7. Research Agent V1 — DONE
+8. Adaptive Scheduling — DONE
+9. **Production hardening — NEXT**
 
 ## Definition of done — every feature
 
@@ -116,16 +124,17 @@ PERSONAL OS
 - Verify authentication and owner isolation.
 - Maintain regression coverage for task, recurrence, reminder and progress flows.
 
-### P1 — Organization V1
-- Add a minimal project model.
-- Add task → project association with owner-scoped RLS.
-- Add subtasks/checklists without breaking existing task behavior.
-- Add tests and dashboard/task UI incrementally.
-
-### P2 — Production hardening
+### P1 — Production hardening
+- Verify all migrations against a live Supabase project and capture the exact migration state.
 - Review foreign-key indexes and query performance.
-- Complete timezone/DST semantics for reminders when scheduling requirements are defined.
-- Add observability and recovery documentation.
+- Complete timezone/DST semantics for reminders and recurrence scheduling.
+- Add regression coverage for Organization, Analytics, AI, Research, and Adaptive paths.
+- Verify GitHub Actions on the latest commit.
+
+### P2 — Operations and recovery
+- Add observability and structured logging.
+- Document backup and recovery procedures.
+- Perform a production security review for auth, RLS, external requests, and service-role usage.
 
 ## Branch map
 
@@ -140,3 +149,4 @@ PERSONAL OS
 - 2026-09-05: Recurring Tasks V1, Reminders V1 and Progress & Streaks V1 verified as merged.
 - 2026-09-05: Security issue #6 remediated and closed; security verification reported 0 lints.
 - 2026-09-05: Organization V1 promoted to the next roadmap milestone.
+- 2026-12-30: Organization V1, Analytics V1, AI Assistant V1, Research Agent V1, and Adaptive Scheduling reconciled as complete at commit `779aab6`; Production hardening promoted to NEXT.
