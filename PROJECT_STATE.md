@@ -6,7 +6,7 @@
 ## Current verified state
 
 - Stable integration branch: `main`
-- Latest local and pushed commit: `779aab6` (`feat: complete Adaptive Scheduling - task history analysis, workload prediction, overload risk detection, productivity patterns, adaptive scheduling`).
+- Latest pushed commit before this hardening work: `a15a7fa` (`docs: reconcile roadmap and project state with latest implementation`); this production-hardening work is currently uncommitted.
 - Recurring Tasks V1 — implemented and pushed.
 - Reminders V1 — implemented and pushed.
 - Progress & Streaks V1 — implemented and pushed.
@@ -17,7 +17,10 @@
 - Adaptive Scheduling — implemented and pushed.
 - Security issue #6 — remediated in migration `20260905163000_restrict_rls_auto_enable_execute.sql`; live Supabase verification must be re-run.
 - Open GitHub issue backlog — not re-verified in this checkpoint.
-- Latest local verification: `npm test` passes 13 tests and `npm run build` passes; GitHub Actions and live Supabase remain to be re-verified.
+- Latest verified remote CI: GitHub Actions succeeded for pushed commit `a15a7fa`. Hardening changes pass locally: 23 tests, `npx tsc --noEmit`, `npm run build`, `npm ci --dry-run --ignore-scripts`, and `npm audit --omit=dev --audit-level=high` (0 vulnerabilities). The pushed hardening commit still needs its own CI run before release.
+- Hardening work now includes SSRF-safe bounded research fetching, bounded request bodies, owner-consistency database guards, organization migration repairs, browser security headers, pinned dependencies, and additional regression tests.
+- The hardening migration has not been applied. No linked Supabase project/configuration was available in this workspace, so live schema, backup/PITR, restore, and deployed-header checks remain unverified.
+- Recurrence remains UTC-based; reminder timezone names are validated, but end-to-end user-local DST behavior is still open. See `docs/production-hardening.md` for the operator checklist.
 
 ## Source-of-truth hierarchy
 
@@ -153,7 +156,7 @@ Branches are not PRs. A Compare & pull request button only means a branch has ch
    - Adaptive suggestions: reschedule overloaded tasks, break down stale tasks
    - Adaptive scheduling page (`/dashboard/adaptive`) with accept-reschedule action
    - API routes: `/api/adaptive/insights`, `/api/adaptive/suggestions`
-9. Production hardening
+9. Production hardening — IN PROGRESS
 
 ## Mind tree
 
@@ -215,7 +218,7 @@ mindmap
       Overload detection
       Productivity patterns
       Reschedule suggestions
-    Production Hardening [NEXT]
+    Production Hardening [IN PROGRESS]
       Live migration verification
       Foreign-key index review
       Timezone/DST completion

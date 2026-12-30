@@ -10,6 +10,13 @@ test('rejects unsupported channels', () => {
   assert.throws(() => validateReminderInput({ task_id: 'task-1', remind_at: '2099-01-01T09:00:00Z', channel: 'PUSH' as never }))
 })
 
-test('accepts a future in-app reminder', () => {
+test('accepts a future in-app reminder with a valid IANA timezone', () => {
   assert.doesNotThrow(() => validateReminderInput({ task_id: 'task-1', remind_at: '2099-01-01T09:00:00Z', timezone: 'Asia/Kolkata', channel: 'IN_APP' }))
+})
+
+test('rejects an unknown reminder timezone', () => {
+  assert.throws(
+    () => validateReminderInput({ task_id: 'task-1', remind_at: '2099-01-01T09:00:00Z', timezone: 'Mars/Olympus' }),
+    /valid IANA timezone/,
+  )
 })

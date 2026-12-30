@@ -17,7 +17,7 @@
 
 **Completed:** Adaptive Scheduling — workload prediction, overload risk detection, productivity patterns, adaptive suggestions (`/dashboard/adaptive`).
 
-**Next:** Production hardening.
+**In progress:** Production hardening. Repository code fixes and local verification are underway; live Supabase and deployment sign-off remain outstanding.
 
 ## Mind map
 
@@ -74,7 +74,7 @@ PERSONAL OS
 │   ├── Predict workload
 │   └── Adapt schedules from behavior
 │
-└── PRODUCTION HARDENING [NEXT]
+└── PRODUCTION HARDENING [IN PROGRESS]
     ├── Live Supabase migration verification
     ├── Foreign-key indexes and performance
     ├── Timezone/DST completion
@@ -93,7 +93,7 @@ PERSONAL OS
 6. AI Assistant V1 — DONE
 7. Research Agent V1 — DONE
 8. Adaptive Scheduling — DONE
-9. **Production hardening — NEXT**
+9. **Production hardening — IN PROGRESS**
 
 ## Definition of done — every feature
 
@@ -125,16 +125,17 @@ PERSONAL OS
 - Maintain regression coverage for task, recurrence, reminder and progress flows.
 
 ### P1 — Production hardening
-- Verify all migrations against a live Supabase project and capture the exact migration state.
-- Review foreign-key indexes and query performance.
-- Complete timezone/DST semantics for reminders and recurrence scheduling.
-- Add regression coverage for Organization, Analytics, AI, Research, and Adaptive paths.
-- Verify GitHub Actions on the latest commit.
+- [ ] Verify all migrations against the live Supabase project and capture exact remote history; the local hardening migration is not applied.
+- [x] Review visible foreign-key indexes and add the missing checklist owner/filter index; live query-plan review remains pending.
+- [ ] Complete user-local timezone/DST semantics for recurrence and reminders; currently recurrence advances in UTC.
+- [~] Add regression coverage: SSRF/address filtering, bounded request bodies, and reminder timezone validation are covered; broader product-flow integration coverage remains.
+- [ ] Verify GitHub Actions on the commit containing the hardening changes; the latest pushed commit `a15a7fa` is green.
+- [x] Add common browser security headers and document the deployed-origin verification; CSP/HSTS are intentionally deferred pending domain review.
 
 ### P2 — Operations and recovery
-- Add observability and structured logging.
-- Document backup and recovery procedures.
-- Perform a production security review for auth, RLS, external requests, and service-role usage.
+- [ ] Configure production error monitoring and structured operational alerts.
+- [~] Document backup/recovery expectations in `docs/production-hardening.md`; provider backup/PITR configuration and a restore drill remain to be verified.
+- [~] Review auth, RLS, external requests, and service-role usage locally; remote Supabase advisor and deployed-environment review remain pending.
 
 ## Branch map
 
@@ -149,4 +150,4 @@ PERSONAL OS
 - 2026-09-05: Recurring Tasks V1, Reminders V1 and Progress & Streaks V1 verified as merged.
 - 2026-09-05: Security issue #6 remediated and closed; security verification reported 0 lints.
 - 2026-09-05: Organization V1 promoted to the next roadmap milestone.
-- 2026-12-30: Organization V1, Analytics V1, AI Assistant V1, Research Agent V1, and Adaptive Scheduling reconciled as complete at commit `779aab6`; Production hardening promoted to NEXT.
+- 2026-12-30: Organization V1, Analytics V1, AI Assistant V1, Research Agent V1, and Adaptive Scheduling reconciled as complete at commit `a15a7fa`; Production hardening started with repository hardening changes. Live database and deployment verification remain pending.

@@ -1,69 +1,54 @@
 import { createClient } from '@/lib/supabase/server'
+import { fetchPublicHttp } from '@/lib/safe-fetch'
+import { readJsonBody } from '@/lib/request-body'
 
 export const dynamic = 'force-dynamic'
-
-type ExtractResult = {
-  url: string
-  title: string | null
-  content: string | null
-  snippet: string | null
-}
+export const runtime = 'nodejs'
 
 function extractTitle(html: string): string | null {
   const match = html.match(/<title[^>]*>([^<]*)<\/title>/i)
-  return match ? match[1].trim() : null
+  return match ? match[1].replace(/\s+/g, ' ').trim().slice(0, 300) : null
 }
 
 function extractMainContent(html: string): string | null {
-  // Remove script and style tags
-  let cleaned = html.replace(/<script[\s\S]*?<\/script>/gi, '')
-  cleaned = cleaned.replace(/<style[\s\S]*?<\/style>/gi, '')
-  // Remove HTML tags
-  cleaned = cleaned.replace(/<[^>]+>/g, ' ')
-  // Collapse whitespace
-  cleaned = cleaned.replace(/\s+/g, ' ').trim()
-  return cleaned || null
-}
-
-function extractSnippet(content: string | null): string | null {
-  if (!content) return null
-  return content.slice(0, 300).trim() + (content.length > 300 ? '…' : '')
+  const withoutActiveContent = html
+    .replace(/<(script|style|noscript|svg|iframe)[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;|&#160;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/\s+/g, ' ')
+    .trim()
+  return withoutActiveContent ? withoutActiveContent.slice(0, 100_000) : null
 }
 
 export async function POST(req: Request) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 })
+  if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const body = await req.json()
-  const { url } = body
+  const parsedBody = await readJsonBody(req, 8_192)
+  if (!parsedBody.ok) return Response.json({ error: parsedBody.error }, { status: parsedBody.status })
 
-  if (!url || typeof url !== 'string') {
-    return new Response(JSON.stringify({ error: 'URL is required' }), {
-      status: 400,
-      headers: { 'Content-Type': 'application/json' },
-    })
+  const url = (parsedBody.value as { url?: unknown } | null)?.url
+  if (typeof url !== 'string' || !url.trim()) {
+    return Response.json({ error: 'URL is required.' }, { status: 400 })
   }
 
   try {
-    const res = await fetch(url, {
-      headers: { 'User-Agent': 'Mozilla/5.0 (Personal OS Research Agent)' },
-    })
-    if (!res.ok) throw new Error(`Fetch failed: ${res.status}`)
-    const html = await res.text()
+    const fetched = await fetchPublicHttp(url.trim())
+    const title = extractTitle(fetched.body)
+    const content = extractMainContent(fetched.body)
+    const snippet = content ? `${content.slice(0, 300)}${content.length > 300 ? '…' : ''}` : null
 
-    const title = extractTitle(html)
-    const content = extractMainContent(html)
-    const snippet = extractSnippet(content)
-
-    const result: ExtractResult = { url, title, content, snippet }
-    return new Response(JSON.stringify({ result }), {
-      headers: { 'Content-Type': 'application/json' },
-    })
+    return Response.json({ result: { url: fetched.url, title, content, snippet } })
   } catch (err) {
-    return new Response(JSON.stringify({ error: err instanceof Error ? err.message : 'Extraction failed' }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    })
+    const message = err instanceof Error ? err.message : 'Extraction failed.'
+    const status = /invalid|allowed|limit|exceeds|must be|hostname|private|reserved/i.test(message) ? 400 : 502
+    return Response.json({ error: message }, { status })
   }
 }

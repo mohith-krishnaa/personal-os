@@ -7,6 +7,13 @@ export function validateReminderInput(input: CreateReminderInput) {
   if (Number.isNaN(Date.parse(input.remind_at))) throw new Error('Reminder time is invalid.')
   if (new Date(input.remind_at).getTime() <= Date.now()) throw new Error('Reminder time must be in the future.')
   if (input.timezone && input.timezone.trim().length > 100) throw new Error('Timezone is invalid.')
+  if (input.timezone?.trim()) {
+    try {
+      new Intl.DateTimeFormat('en-US', { timeZone: input.timezone.trim() })
+    } catch {
+      throw new Error('Timezone must be a valid IANA timezone.')
+    }
+  }
   if (input.channel && input.channel !== 'IN_APP') throw new Error('Unsupported reminder channel.')
 }
 
