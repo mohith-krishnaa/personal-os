@@ -15,7 +15,9 @@
 
 **Completed:** Research Agent V1 — web research, source extraction, source-backed answers (`/dashboard/research`).
 
-**Next:** Adaptive Scheduling.
+**Completed:** Adaptive Scheduling — workload prediction, overload risk detection, productivity patterns, adaptive suggestions (`/dashboard/adaptive`).
+
+**Next:** Production hardening.
 
 ## Mind map
 

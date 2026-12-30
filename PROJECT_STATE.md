@@ -140,7 +140,15 @@ Branches are not PRs. A Compare & pull request button only means a branch has ch
    - Content extraction from URLs (`/api/research/extract`)
    - Save research answers with citations (`/api/research/result`)
    - Research management page (`/dashboard/research`)
-8. Adaptive Scheduling
+8. Adaptive Scheduling — DONE
+   - Adaptive service layer (`src/lib/adaptive-service.ts`)
+   - Task history analysis: actual vs estimated duration, accuracy tracking
+   - Workload prediction for next 7 days (`/api/adaptive/insights`)
+   - Overload risk detection with capacity-based thresholds
+   - Productivity pattern analysis (best hours/days)
+   - Adaptive suggestions: reschedule overloaded tasks, break down stale tasks
+   - Adaptive scheduling page (`/dashboard/adaptive`) with accept-reschedule action
+   - API routes: `/api/adaptive/insights`, `/api/adaptive/suggestions`
 9. Production hardening
 
 ## Mind tree
