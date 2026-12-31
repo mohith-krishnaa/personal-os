@@ -17,7 +17,7 @@
 - Adaptive Scheduling — implemented and pushed.
 - Security issue #6 — remediated in migration `20260905163000_restrict_rls_auto_enable_execute.sql`; live Supabase verification must be re-run.
 - Open GitHub issue backlog — not re-verified in this checkpoint.
-- Production-hardening implementation commit `21e02c8` is pushed to `main`; its GitHub Actions run `52803990737` succeeded. Local checks also pass: 23 tests, `npx tsc --noEmit`, `npm run build`, `npm ci --dry-run --ignore-scripts`, and `npm audit --omit=dev --audit-level=high` (0 vulnerabilities).
+- Latest pushed commit: `bdd2e00` (`feat: preserve local time across DST for recurrence and reminders`); GitHub Actions run `52983457583` succeeded. Local checks on the latest commit pass: 32 tests, `npx tsc --noEmit`, and `npm run build`. Earlier hardening commit `21e02c8` also passed `npm ci --dry-run --ignore-scripts` and `npm audit --omit=dev --audit-level=high` (0 vulnerabilities).
 - Hardening work now includes SSRF-safe bounded research fetching, bounded request bodies, owner-consistency database guards, organization migration repairs, browser security headers, pinned dependencies, timezone/DST-aware recurrence and reminder scheduling, and additional regression tests.
 - The hardening migration has not been applied. No linked Supabase project/configuration was available in this workspace, so live schema, backup/PITR, restore, and deployed-header checks remain unverified.
 - New recurrence rules store an IANA timezone and preserve local wall-clock time across DST; legacy rules without timezone metadata continue in UTC. Reminder local input is converted in the selected timezone and lists display in that timezone. See `docs/production-hardening.md` for the operator checklist and remaining external checks.
@@ -62,7 +62,7 @@ Branches are not PRs. A Compare & pull request button only means a branch has ch
 - PostgreSQL `23505` handling.
 - Reproducible migration.
 - V1 occurrence-only editing semantics.
-- Full timezone/DST recurrence semantics remain deferred.
+- Production hardening added IANA timezone metadata to newly created dashboard rules and local wall-clock/DST preservation; legacy rules without timezone metadata remain UTC-based.
 
 ### Reminders V1 — COMPLETE
 - Owner-scoped reminders and notifications with RLS.
@@ -74,7 +74,7 @@ Branches are not PRs. A Compare & pull request button only means a branch has ch
 - Durable notification records and delivery idempotency.
 - Activity events, dashboard scheduling/upcoming UI.
 - Validation tests, cron configuration and CI verification.
-- Full user-local timezone/DST semantics remain a hardening item.
+- Production hardening converts reminder wall-clock input in the selected IANA timezone, validates timezone names, and displays reminder times in the stored timezone; DST ambiguity uses the earlier instant and spring-forward gaps use compatible disambiguation.
 
 ### Progress & Streaks V1 — COMPLETE
 - Generic measurable goals with positive targets.
