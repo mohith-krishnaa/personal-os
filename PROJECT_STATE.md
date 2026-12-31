@@ -6,7 +6,7 @@
 ## Current verified state
 
 - Stable integration branch: `main`
-- Latest pushed baseline commit: `bc2dc92` (`docs: finalize hardening commit references`); the final pre-hosting QA fixes are committed separately and tracked in the hardening notes below.
+- Latest pushed QA commit: `4914427` (`fix: validate remaining API inputs and harden task and research writes`); GitHub Actions run `52986520017` succeeded. Documentation-only reconciliation follows it.
 - Recurring Tasks V1 — implemented and pushed.
 - Reminders V1 — implemented and pushed.
 - Progress & Streaks V1 — implemented and pushed.
@@ -17,7 +17,7 @@
 - Adaptive Scheduling — implemented and pushed.
 - Security issue #6 — remediated in migration `20260905163000_restrict_rls_auto_enable_execute.sql`; live Supabase verification must be re-run.
 - Open GitHub issue backlog — not re-verified in this checkpoint.
-- Production-hardening implementation commits: `21e02c8` (security/DB/CI hardening) and `bdd2e00` (timezone/DST recurrence and reminders). GitHub Actions succeeded for both (`52803990737`, `52983457583`). Local checks on `bdd2e00` pass: 32 tests, `npx tsc --noEmit`, and `npm run build`. Earlier hardening commit `21e02c8` also passed `npm ci --dry-run --ignore-scripts` and `npm audit --omit=dev --audit-level=high` (0 vulnerabilities).
+- Production-hardening implementation commits: `21e02c8` (security/DB/CI hardening), `bdd2e00` (timezone/DST recurrence and reminders), and `4914427` (final API/service QA hardening). GitHub Actions succeeded for all three (`52803990737`, `52983457583`, `52986520017`). Local checks on `4914427` pass: 47 tests, `npx tsc --noEmit`, `npm run build`, and `npm audit --omit=dev --audit-level=high` (0 vulnerabilities). Earlier hardening commit `21e02c8` also passed `npm ci --dry-run --ignore-scripts`.
 - Hardening work now includes SSRF-safe bounded research fetching, bounded request bodies with shape validation across all API routes, owner-consistency database guards, organization migration repairs, browser security headers, pinned dependencies, timezone/DST-aware recurrence and reminder scheduling, task-update field allowlisting, ownership checks in project/task-child/research services, AI reminder time parsing, and additional regression tests.
 - The hardening migration has not been applied. No linked Supabase project/configuration was available in this workspace, so live schema, backup/PITR, restore, and deployed-header checks remain unverified.
 - New recurrence rules store an IANA timezone and preserve local wall-clock time across DST; legacy rules without timezone metadata continue in UTC. Reminder local input is converted in the selected timezone and lists display in that timezone. AI reminder phrases are converted in the browser timezone.
