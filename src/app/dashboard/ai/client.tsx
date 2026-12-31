@@ -30,6 +30,7 @@ export default function AIClient() {
     setIsProcessing(true)
 
     try {
+      const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
       const response = await fetch('/api/ai/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -37,6 +38,7 @@ export default function AIClient() {
           messages: [...messages, userMsg],
           tools: getAIToolDefinitions(),
           recentTasks,
+          timeZone,
         }),
       })
 
@@ -83,6 +85,7 @@ export default function AIClient() {
             })))],
             tools: getAIToolDefinitions(),
             recentTasks,
+            timeZone,
           }),
         })
         if (followUp.ok) {

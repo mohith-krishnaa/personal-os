@@ -6,7 +6,7 @@
 ## Current verified state
 
 - Stable integration branch: `main`
-- Latest pushed commit before this hardening work: `a15a7fa` (`docs: reconcile roadmap and project state with latest implementation`); this production-hardening work is currently uncommitted.
+- Latest pushed baseline commit: `bc2dc92` (`docs: finalize hardening commit references`); the final pre-hosting QA fixes are committed separately and tracked in the hardening notes below.
 - Recurring Tasks V1 — implemented and pushed.
 - Reminders V1 — implemented and pushed.
 - Progress & Streaks V1 — implemented and pushed.
@@ -18,9 +18,10 @@
 - Security issue #6 — remediated in migration `20260905163000_restrict_rls_auto_enable_execute.sql`; live Supabase verification must be re-run.
 - Open GitHub issue backlog — not re-verified in this checkpoint.
 - Production-hardening implementation commits: `21e02c8` (security/DB/CI hardening) and `bdd2e00` (timezone/DST recurrence and reminders). GitHub Actions succeeded for both (`52803990737`, `52983457583`). Local checks on `bdd2e00` pass: 32 tests, `npx tsc --noEmit`, and `npm run build`. Earlier hardening commit `21e02c8` also passed `npm ci --dry-run --ignore-scripts` and `npm audit --omit=dev --audit-level=high` (0 vulnerabilities).
-- Hardening work now includes SSRF-safe bounded research fetching, bounded request bodies, owner-consistency database guards, organization migration repairs, browser security headers, pinned dependencies, timezone/DST-aware recurrence and reminder scheduling, and additional regression tests.
+- Hardening work now includes SSRF-safe bounded research fetching, bounded request bodies with shape validation across all API routes, owner-consistency database guards, organization migration repairs, browser security headers, pinned dependencies, timezone/DST-aware recurrence and reminder scheduling, task-update field allowlisting, ownership checks in project/task-child/research services, AI reminder time parsing, and additional regression tests.
 - The hardening migration has not been applied. No linked Supabase project/configuration was available in this workspace, so live schema, backup/PITR, restore, and deployed-header checks remain unverified.
-- New recurrence rules store an IANA timezone and preserve local wall-clock time across DST; legacy rules without timezone metadata continue in UTC. Reminder local input is converted in the selected timezone and lists display in that timezone. See `docs/production-hardening.md` for the operator checklist and remaining external checks.
+- New recurrence rules store an IANA timezone and preserve local wall-clock time across DST; legacy rules without timezone metadata continue in UTC. Reminder local input is converted in the selected timezone and lists display in that timezone. AI reminder phrases are converted in the browser timezone.
+- Hosting has not been performed: no Vercel/Supabase deployment credentials, linked project configuration, or required production environment variables exist in this workspace. Local production build succeeds, but a hosted deployment still needs an operator to configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `REMINDER_WORKER_SECRET`/`CRON_SECRET`, apply migrations, and deploy. See `docs/production-hardening.md` for the operator checklist and remaining external checks.
 
 ## Source-of-truth hierarchy
 
@@ -156,7 +157,7 @@ Branches are not PRs. A Compare & pull request button only means a branch has ch
    - Adaptive suggestions: reschedule overloaded tasks, break down stale tasks
    - Adaptive scheduling page (`/dashboard/adaptive`) with accept-reschedule action
    - API routes: `/api/adaptive/insights`, `/api/adaptive/suggestions`
-9. Production hardening — IN PROGRESS
+9. Production hardening — IN PROGRESS (repository-side QA complete; live Supabase/deployment/operator checks pending)
 
 ## Mind tree
 
@@ -183,7 +184,7 @@ mindmap
       Cron delivery
       Notifications
       Idempotency
-      Timezone/DST [HARDEN LATER]
+      Timezone/DST [DONE]
     Progress & Streaks V1 [DONE]
       Goals
       Progress logs
@@ -221,10 +222,12 @@ mindmap
     Production Hardening [IN PROGRESS]
       Live migration verification
       Foreign-key index review
-      Timezone/DST completion
-      Expanded tests
+      Timezone/DST completion [DONE]
+      Expanded tests [DONE in repo]
+      API input validation [DONE]
       Observability
       Backups/recovery
+      Hosted deployment
 ```
 
 ## Definition of done — every feature

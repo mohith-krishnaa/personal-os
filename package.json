@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "tsx --test src/lib/recurrence.test.ts src/lib/reminders.test.ts src/lib/progress.test.ts src/lib/safe-fetch.test.ts src/lib/request-body.test.ts src/lib/timezone.test.ts"
+    "test": "tsx --test src/lib/recurrence.test.ts src/lib/reminders.test.ts src/lib/progress.test.ts src/lib/safe-fetch.test.ts src/lib/request-body.test.ts src/lib/timezone.test.ts src/lib/api-input.test.ts src/lib/ai-command.test.ts src/lib/task-input.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

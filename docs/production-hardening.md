@@ -5,12 +5,14 @@ This runbook separates repository checks from live-environment checks. The produ
 ## Repository changes in this milestone
 
 - Research extraction/search now use a bounded HTTP(S) fetcher that rejects private/reserved addresses, pins DNS results for the request, revalidates every redirect, enforces timeouts and body limits, and accepts only HTML/plain text.
-- Request JSON bodies for those routes are streamed with an 8 KiB limit.
+- Request JSON bodies are streamed with explicit limits and shape validation across the API surface: research search/extraction (8 KiB), AI chat (64 KiB, server-loaded task context, IANA timezone), AI tool execution (8 KiB, allowlisted tools and validated arguments), research sessions (8 KiB), and research results (128 KiB, bounded answer and citations).
+- Task updates copy only supported fields, project links are ownership-checked in the service layer, subtask/checklist creation verifies task ownership, and research writes verify session ownership before writing.
+- AI reminder commands now convert phrases such as "in 30 minutes", "5pm", "17:30", or "tomorrow at 9am" into a future UTC instant using the browser's IANA timezone instead of scheduling at the current instant; unparseable times do not create a tool call.
 - Project/task, checklist/subtask, and task/tag ownership relationships are enforced in the database migration in addition to RLS checks.
 - The organization migration now uses a valid expression-based unique index for case-insensitive tag names and valid policy-expression syntax.
 - CI uses `npm ci`; dependencies are exact-version pinned; common browser security headers are configured.
 - New recurrence rules store the user's IANA timezone and preserve local wall-clock time across DST changes. Legacy rules without a timezone continue to advance in UTC. Reminder wall-clock input is converted in the selected timezone, and reminder lists display in the reminder's timezone.
-- Tests cover public/private address checks, external-fetch input rejection, bounded request bodies, reminder timezone validation, and recurrence/reminder DST conversion behavior.
+- Tests cover public/private address checks, external-fetch input rejection, bounded request bodies, reminder timezone validation, recurrence/reminder DST conversion behavior, API input validation, AI command/time parsing, and task update field normalization.
 
 ## Before applying the Supabase migration
 

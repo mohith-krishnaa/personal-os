@@ -53,15 +53,15 @@ Behavior modeling, workload prediction, intelligent scheduling, and continuous i
 
 ## Verified status
 
-The current verified baseline on `main` includes the core productivity foundation, **Recurring Tasks V1**, and **Reminders V1**. Progress & Streaks V1 is the current engineering focus. The project-state checkpoint documents the merged work, CI verification, ownership boundaries, and remaining timezone/DST limitations.
+The current verified baseline on `main` includes the core productivity foundation plus **Recurring Tasks V1**, **Reminders V1**, **Progress & Streaks V1**, **Organization V1**, **Analytics V1**, **AI Assistant V1**, **Research Agent V1**, **Adaptive Scheduling**, and repository-side **Production hardening**. `PROJECT_STATE.md` is the canonical checkpoint for verified work, CI results, ownership boundaries, and remaining external checks.
 
-The V1 recurrence implementation includes daily, weekly, and monthly rules, next-occurrence generation, validation, activity events, and idempotency protection. Reminders include owner-scoped data access, upcoming-reminder queries, an in-app channel contract, authenticated delivery, durable notifications, and dashboard UI.
+The recurrence implementation includes daily, weekly, and monthly rules, next-occurrence generation, validation, activity events, idempotency protection, and IANA-timezone-aware local wall-clock handling across DST (legacy rules without timezone metadata stay UTC-based). Reminders include owner-scoped data access, upcoming-reminder queries, an in-app channel contract, authenticated delivery, durable notifications, timezone-converted scheduling, and dashboard UI.
 
-> Timezone and daylight-saving behavior is not fully solved yet. Do not treat the presence of a timezone field as complete arbitrary timezone scheduling.
+Remaining production sign-off requires an operator with external access: applying/verifying the Supabase hardening migration, confirming backup/PITR and restore drills, checking deployed security headers, and configuring production monitoring. See `docs/production-hardening.md`.
 
 ## Local development
 
-The repository uses Next.js and includes scripts for development, production builds, and focused recurrence/reminder tests:
+The repository uses Next.js and includes scripts for development, production builds, and unit/regression tests for recurrence, reminders, progress, timezone/DST conversion, request validation, SSRF protection, AI command parsing, and task input normalization:
 
 ```bash
 npm install

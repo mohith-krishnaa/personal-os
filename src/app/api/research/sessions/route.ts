@@ -1,4 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
+import { parseResearchSessionInput } from '@/lib/api-input'
+import { readJsonBody } from '@/lib/request-body'
 import { createResearchSession, listResearchSessions } from '@/lib/research-service'
 
 export const dynamic = 'force-dynamic'
@@ -6,46 +8,30 @@ export const dynamic = 'force-dynamic'
 export async function GET() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 })
+  if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
 
   try {
     const sessions = await listResearchSessions()
-    return new Response(JSON.stringify({ sessions }), {
-      headers: { 'Content-Type': 'application/json' },
-    })
+    return Response.json({ sessions })
   } catch (err) {
-    return new Response(JSON.stringify({ error: err instanceof Error ? err.message : 'Failed to list sessions' }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    })
+    return Response.json({ error: err instanceof Error ? err.message : 'Failed to list sessions' }, { status: 500 })
   }
 }
 
 export async function POST(req: Request) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 })
+  if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const body = await req.json()
-  const { title, query } = body
-
-  if (!title || !query) {
-    return new Response(JSON.stringify({ error: 'Title and query are required' }), {
-      status: 400,
-      headers: { 'Content-Type': 'application/json' },
-    })
-  }
+  const parsedBody = await readJsonBody(req, 8_192)
+  if (!parsedBody.ok) return Response.json({ error: parsedBody.error }, { status: parsedBody.status })
+  const input = parseResearchSessionInput(parsedBody.value)
+  if (!input.ok) return Response.json({ error: input.error }, { status: 400 })
 
   try {
-    const session = await createResearchSession({ title, query })
-    return new Response(JSON.stringify({ session }), {
-      status: 201,
-      headers: { 'Content-Type': 'application/json' },
-    })
+    const session = await createResearchSession(input.value)
+    return Response.json({ session }, { status: 201 })
   } catch (err) {
-    return new Response(JSON.stringify({ error: err instanceof Error ? err.message : 'Failed to create session' }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    })
+    return Response.json({ error: err instanceof Error ? err.message : 'Failed to create session' }, { status: 500 })
   }
 }

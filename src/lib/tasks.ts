@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { nextOccurrence, validateRecurrence } from '@/lib/recurrence'
+import { normalizeTaskInput, normalizeTaskUpdateInput } from '@/lib/task-input'
 import type { RecurrenceRule, Task, TaskPriority, TaskStatus } from '@/types/task'
 import type { Project } from '@/types/project'
 
@@ -26,14 +27,19 @@ function validateRecurrenceInput(input: RecurrenceInput) {
   if (input.recurrence_until && Number.isNaN(Date.parse(input.recurrence_until))) throw new Error('Recurrence end date is invalid.')
 }
 
+async function assertProjectOwned(supabase: Awaited<ReturnType<typeof createClient>>, userId: string, projectId: string) {
+  const { data, error } = await supabase.from('projects').select('id').eq('id', projectId).eq('user_id', userId).maybeSingle()
+  if (error) throw error
+  if (!data) throw new Error('Project not found.')
+}
+
 export async function createTask(input: { title: string; priority?: TaskPriority; estimated_minutes?: number | null; due_at?: string | null; scheduled_start?: string | null; scheduled_end?: string | null; project_id?: string | null } & RecurrenceInput) {
   const supabase = await createClient(); const user = await getCurrentUser(); if (!user) throw new Error('Unauthorized')
-  const title = input.title.trim(); if (!title) throw new Error('Task title is required.')
-  if (input.estimated_minutes != null && (!Number.isFinite(input.estimated_minutes) || input.estimated_minutes <= 0)) throw new Error('Estimated minutes must be greater than zero.')
-  if (input.scheduled_start && input.scheduled_end && input.scheduled_end <= input.scheduled_start) throw new Error('Scheduled end must be after scheduled start.')
+  const fields = normalizeTaskInput(input)
   validateRecurrenceInput(input)
-  if (input.recurrence_rule && !input.due_at) throw new Error('Recurring tasks need a due date/time to calculate the next occurrence.')
-  const { data, error } = await supabase.from('tasks').insert({ user_id: user.id, title, priority: input.priority ?? 'MEDIUM', estimated_minutes: input.estimated_minutes ?? null, due_at: input.due_at ?? null, scheduled_start: input.scheduled_start ?? null, scheduled_end: input.scheduled_end ?? null, project_id: input.project_id ?? null, recurrence_rule: input.recurrence_rule ?? null, recurrence_until: input.recurrence_until ?? null }).select('*').single()
+  if (input.recurrence_rule && !fields.due_at) throw new Error('Recurring tasks need a due date/time to calculate the next occurrence.')
+  if (fields.project_id) await assertProjectOwned(supabase, user.id, fields.project_id)
+  const { data, error } = await supabase.from('tasks').insert({ user_id: user.id, ...fields, recurrence_rule: input.recurrence_rule ?? null, recurrence_until: input.recurrence_until ?? null }).select('*').single()
   if (error) throw error
   if (input.recurrence_rule) {
     const { data: linked, error: linkError } = await supabase.from('tasks').update({ recurrence_parent_id: data.id }).eq('id', data.id).eq('user_id', user.id).select('*').single()
@@ -46,12 +52,11 @@ export async function createTask(input: { title: string; priority?: TaskPriority
 
 export async function updateTask(id: string, input: { title: string; priority: TaskPriority; estimated_minutes: number | null; due_at: string | null; scheduled_start: string | null; scheduled_end: string | null; project_id?: string | null } & RecurrenceInput) {
   const supabase = await createClient(); const user = await getCurrentUser(); if (!user) throw new Error('Unauthorized')
-  const title = input.title.trim(); if (!title) throw new Error('Task title is required.')
-  if (input.estimated_minutes != null && (!Number.isFinite(input.estimated_minutes) || input.estimated_minutes <= 0)) throw new Error('Estimated minutes must be greater than zero.')
-  if (input.scheduled_start && input.scheduled_end && input.scheduled_end <= input.scheduled_start) throw new Error('Scheduled end must be after scheduled start.')
-  validateRecurrenceInput(input)
-  if (input.recurrence_rule && !input.due_at) throw new Error('Recurring tasks need a due date/time to calculate the next occurrence.')
-  const { data, error } = await supabase.from('tasks').update({ ...input, title, updated_at: new Date().toISOString() }).eq('id', id).eq('user_id', user.id).select('*').single()
+  const fields = normalizeTaskUpdateInput(input as Parameters<typeof normalizeTaskUpdateInput>[0])
+  validateRecurrenceInput(fields)
+  if (fields.recurrence_rule && !fields.due_at) throw new Error('Recurring tasks need a due date/time to calculate the next occurrence.')
+  if (fields.project_id) await assertProjectOwned(supabase, user.id, fields.project_id)
+  const { data, error } = await supabase.from('tasks').update({ ...fields, updated_at: new Date().toISOString() }).eq('id', id).eq('user_id', user.id).select('*').single()
   if (error) throw error
   await supabase.from('activity_events').insert({ user_id: user.id, event_type: 'TASK_UPDATED', entity_type: 'TASK', entity_id: id, metadata: { source: 'dashboard', recurrence_scope: 'occurrence_only' } })
   return data as Task

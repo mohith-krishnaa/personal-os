@@ -1,34 +1,32 @@
 import { createClient } from '@/lib/supabase/server'
-import { saveResearchResult, updateResearchSessionStatus } from '@/lib/research-service'
+import { parseResearchResultInput } from '@/lib/api-input'
+import { readJsonBody } from '@/lib/request-body'
+import { getResearchSession, saveResearchResult, updateResearchSessionStatus } from '@/lib/research-service'
 
 export const dynamic = 'force-dynamic'
 
 export async function POST(req: Request) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 })
+  if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const body = await req.json()
-  const { session_id, answer, citations } = body
+  const parsedBody = await readJsonBody(req, 131_072)
+  if (!parsedBody.ok) return Response.json({ error: parsedBody.error }, { status: parsedBody.status })
+  const input = parseResearchResultInput(parsedBody.value)
+  if (!input.ok) return Response.json({ error: input.error }, { status: 400 })
 
-  if (!session_id || !answer) {
-    return new Response(JSON.stringify({ error: 'Session ID and answer are required' }), {
-      status: 400,
-      headers: { 'Content-Type': 'application/json' },
-    })
-  }
-
+  let sessionExists = false
   try {
-    await saveResearchResult({ session_id, answer, citations: citations ?? [] })
-    await updateResearchSessionStatus(session_id, 'completed')
-    return new Response(JSON.stringify({ ok: true }), {
-      headers: { 'Content-Type': 'application/json' },
-    })
+    const session = await getResearchSession(input.value.session_id)
+    if (!session) return Response.json({ error: 'Session not found' }, { status: 404 })
+    sessionExists = true
+    await saveResearchResult(input.value)
+    await updateResearchSessionStatus(input.value.session_id, 'completed')
+    return Response.json({ ok: true })
   } catch (err) {
-    await updateResearchSessionStatus(session_id, 'failed').catch(() => { /* ignore */ })
-    return new Response(JSON.stringify({ error: err instanceof Error ? err.message : 'Failed to save result' }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    })
+    if (sessionExists) {
+      await updateResearchSessionStatus(input.value.session_id, 'failed').catch(() => { /* ignore */ })
+    }
+    return Response.json({ error: err instanceof Error ? err.message : 'Failed to save result' }, { status: 500 })
   }
 }

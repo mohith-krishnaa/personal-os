@@ -30,7 +30,7 @@ export async function getResearchSession(id: string): Promise<ResearchSessionWit
     .select('*')
     .eq('id', id)
     .eq('user_id', user.id)
-    .single()
+    .maybeSingle()
   if (sessionError) throw sessionError
   if (!session) return null
 
@@ -83,6 +83,17 @@ export async function updateResearchSessionStatus(id: string, status: 'pending' 
   return data as ResearchSession
 }
 
+async function assertSessionOwned(supabase: Awaited<ReturnType<typeof createClient>>, userId: string, sessionId: string) {
+  const { data, error } = await supabase
+    .from('research_sessions')
+    .select('id')
+    .eq('id', sessionId)
+    .eq('user_id', userId)
+    .maybeSingle()
+  if (error) throw error
+  if (!data) throw new Error('Research session not found.')
+}
+
 export async function addResearchSource(input: {
   session_id: string
   url: string
@@ -94,6 +105,7 @@ export async function addResearchSource(input: {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error('Unauthorized')
+  await assertSessionOwned(supabase, user.id, input.session_id)
   const { data, error } = await supabase
     .from('research_sources')
     .insert({
@@ -118,6 +130,7 @@ export async function saveResearchResult(input: {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error('Unauthorized')
+  await assertSessionOwned(supabase, user.id, input.session_id)
   const { data, error } = await supabase
     .from('research_results')
     .upsert({
