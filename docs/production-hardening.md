@@ -18,7 +18,7 @@ This runbook separates repository checks from live-environment checks. The produ
 
 1. Confirm the project URL/ref and ensure the intended project is selected; never paste service-role keys into a shell command or commit them.
 2. Take and record a provider-supported database backup/snapshot. Record its timestamp and verify that a restore path is available.
-3. Compare local and remote history with `supabase migration list --linked` and inspect the exact SQL diff. Resolve any history drift before pushing.
+3. Compare local and remote history with `supabase migration list --remote` and inspect the exact SQL diff. Resolve any history drift before pushing.
 4. Run the migration against a non-production clone first. Verify RLS behavior using two test users and verify that cross-user project/task, child/task, and task/tag links are rejected.
 5. Inspect existing data for ownership inconsistencies before enabling the new guards. Example read-only checks:
 

@@ -59,6 +59,16 @@ The recurrence implementation includes daily, weekly, and monthly rules, next-oc
 
 Remaining production sign-off requires an operator with external access: applying/verifying the Supabase hardening migration, confirming backup/PITR and restore drills, checking deployed security headers, and configuring production monitoring. See `docs/production-hardening.md`.
 
+## Deployment (Supabase + Vercel)
+
+The repository includes `supabase/config.jsonc`, `.env.example`, `scripts/deploy.ps1`, `scripts/setup-vercel-env.ps1`, a `/api/health` configuration check, and npm shortcuts. After installing/logging in to the CLIs (`npm install -g supabase@latest vercel@latest`, `supabase login`, `vercel login`), the full hosted setup is:
+
+```powershell
+npm run deploy:setup -- -ProjectRef <supabase-ref> -DbPassword <database-password> -ApplyMigrations -Prod
+```
+
+Run once without `-ApplyMigrations -Prod` for a dry-run and preview deployment. Existing `.env.local` values are reused; missing Supabase keys are read through the CLI and `CRON_SECRET` is generated automatically. See `docs/deployment.md` for the complete runbook, auth URL setup, cron-plan notes, and verification steps.
+
 ## Local development
 
 The repository uses Next.js and includes scripts for development, production builds, and unit/regression tests for recurrence, reminders, progress, timezone/DST conversion, request validation, SSRF protection, AI command parsing, and task input normalization:
@@ -68,12 +78,17 @@ npm install
 npm run dev
 npm run test
 npm run build
+npm run check
 ```
+
+Copy `.env.example` to `.env.local` and fill in the Supabase values before exercising authenticated flows locally. Docker is required for the local Supabase stack (`npm run supabase:start`); hosted Supabase is the supported path when Docker is unavailable.
 
 ## Project-state references
 
 - `PROJECT_STATE.md` is the canonical verified checkpoint for current implementation status.
 - `PROJECT_ROADMAP.md` describes longer-term direction and may lag behind merged work; verify it against the actual repository and CI before making claims.
+- `docs/deployment.md` covers Supabase + Vercel setup and verification.
+- `docs/production-hardening.md` covers security hardening and live operator checks.
 
 ## License
 
