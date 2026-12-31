@@ -1,7 +1,7 @@
 # Personal-OS — Persistent Project State
 
 > Canonical recovery checkpoint. Read this before making project claims or changes.
-> Last reconciled: 2026-12-30.
+> Last reconciled: 2026-12-31.
 
 ## Current verified state
 
@@ -18,9 +18,9 @@
 - Security issue #6 — remediated in migration `20260905163000_restrict_rls_auto_enable_execute.sql`; live Supabase verification must be re-run.
 - Open GitHub issue backlog — not re-verified in this checkpoint.
 - Production-hardening implementation commit `21e02c8` is pushed to `main`; its GitHub Actions run `52803990737` succeeded. Local checks also pass: 23 tests, `npx tsc --noEmit`, `npm run build`, `npm ci --dry-run --ignore-scripts`, and `npm audit --omit=dev --audit-level=high` (0 vulnerabilities).
-- Hardening work now includes SSRF-safe bounded research fetching, bounded request bodies, owner-consistency database guards, organization migration repairs, browser security headers, pinned dependencies, and additional regression tests.
+- Hardening work now includes SSRF-safe bounded research fetching, bounded request bodies, owner-consistency database guards, organization migration repairs, browser security headers, pinned dependencies, timezone/DST-aware recurrence and reminder scheduling, and additional regression tests.
 - The hardening migration has not been applied. No linked Supabase project/configuration was available in this workspace, so live schema, backup/PITR, restore, and deployed-header checks remain unverified.
-- Recurrence remains UTC-based; reminder timezone names are validated, but end-to-end user-local DST behavior is still open. See `docs/production-hardening.md` for the operator checklist.
+- New recurrence rules store an IANA timezone and preserve local wall-clock time across DST; legacy rules without timezone metadata continue in UTC. Reminder local input is converted in the selected timezone and lists display in that timezone. See `docs/production-hardening.md` for the operator checklist and remaining external checks.
 
 ## Source-of-truth hierarchy
 

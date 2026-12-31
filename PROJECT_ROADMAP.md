@@ -1,7 +1,7 @@
 # Personal OS — Project Roadmap & Mind Map
 
 > Single source of truth for project direction. Verify GitHub/Supabase/CI before making claims.
-> Last reconciled: 2026-12-30.
+> Last reconciled: 2026-12-31.
 
 ## Current position
 
@@ -127,8 +127,8 @@ PERSONAL OS
 ### P1 — Production hardening
 - [ ] Verify all migrations against the live Supabase project and capture exact remote history; the local hardening migration is not applied.
 - [x] Review visible foreign-key indexes and add the missing checklist owner/filter index; live query-plan review remains pending.
-- [ ] Complete user-local timezone/DST semantics for recurrence and reminders; currently recurrence advances in UTC.
-- [~] Add regression coverage: SSRF/address filtering, bounded request bodies, and reminder timezone validation are covered; broader product-flow integration coverage remains.
+- [x] Add user-local timezone/DST semantics: new recurrence rules store an IANA timezone and preserve wall-clock time across DST; reminders convert local input in the selected timezone. Legacy recurrence rules without timezone metadata remain UTC-based.
+- [~] Add regression coverage: SSRF/address filtering, bounded request bodies, reminder timezone validation, and recurrence/reminder DST conversion are covered; broader product-flow integration coverage remains.
 - [x] Verify GitHub Actions on hardening commit `21e02c8`; run `52803990737` succeeded.
 - [x] Add common browser security headers and document the deployed-origin verification; CSP/HSTS are intentionally deferred pending domain review.
 
@@ -151,3 +151,4 @@ PERSONAL OS
 - 2026-09-05: Security issue #6 remediated and closed; security verification reported 0 lints.
 - 2026-09-05: Organization V1 promoted to the next roadmap milestone.
 - 2026-12-30: Organization V1, Analytics V1, AI Assistant V1, Research Agent V1, and Adaptive Scheduling reconciled as complete at commit `a15a7fa`; Production hardening started with repository hardening changes. Live database and deployment verification remain pending.
+- 2026-12-31: Recurrence rules created in the dashboard now store the browser IANA timezone and preserve local wall-clock time across DST; legacy rules without timezone metadata remain UTC-based. Reminder wall-clock input and display now use the selected timezone. Live Supabase and deployment checks remain pending.

@@ -8,9 +8,9 @@ export type TaskStatus =
 export type TaskPriority = 'LOW' | 'MEDIUM' | 'HIGH'
 
 export type RecurrenceRule =
-  | { frequency: 'DAILY'; interval: number }
-  | { frequency: 'WEEKLY'; interval: number; weekdays: number[]; anchorDate: string }
-  | { frequency: 'MONTHLY'; interval: number; dayOfMonth: number; anchorDayOfMonth?: number }
+  | { frequency: 'DAILY'; interval: number; timezone?: string }
+  | { frequency: 'WEEKLY'; interval: number; weekdays: number[]; anchorDate: string; timezone?: string }
+  | { frequency: 'MONTHLY'; interval: number; dayOfMonth: number; anchorDayOfMonth?: number; timezone?: string }
 
 export type Task = {
   id: string

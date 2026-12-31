@@ -9,7 +9,8 @@ This runbook separates repository checks from live-environment checks. The produ
 - Project/task, checklist/subtask, and task/tag ownership relationships are enforced in the database migration in addition to RLS checks.
 - The organization migration now uses a valid expression-based unique index for case-insensitive tag names and valid policy-expression syntax.
 - CI uses `npm ci`; dependencies are exact-version pinned; common browser security headers are configured.
-- Tests cover public/private address checks, external-fetch input rejection, bounded request bodies, and reminder timezone identifier validation.
+- New recurrence rules store the user's IANA timezone and preserve local wall-clock time across DST changes. Legacy rules without a timezone continue to advance in UTC. Reminder wall-clock input is converted in the selected timezone, and reminder lists display in the reminder's timezone.
+- Tests cover public/private address checks, external-fetch input rejection, bounded request bodies, reminder timezone validation, and recurrence/reminder DST conversion behavior.
 
 ## Before applying the Supabase migration
 
@@ -61,5 +62,5 @@ where t.user_id <> g.user_id;
 
 ## Known remaining product hardening
 
-- Recurrence currently advances in UTC. Reminder timestamps are stored as absolute instants and timezone identifiers are validated, but end-to-end user-local wall-clock/DST semantics are not implemented.
+- Recurrence rules created in the dashboard preserve local wall-clock time in their stored IANA timezone; legacy rules without a timezone remain UTC-based. Nonexistent spring-forward wall times use compatible disambiguation (moved forward across the gap), and ambiguous fall-back times use the earlier instant.
 - Live Supabase migration state, provider backups, production error monitoring, and deployed HTTP headers must be verified by an operator with the relevant project/deployment access.

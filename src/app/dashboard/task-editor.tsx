@@ -31,11 +31,12 @@ export default function TaskEditor({ projects }: { projects: { id: string; title
     const parsedInterval = Number(interval)
     if (!Number.isInteger(parsedInterval) || parsedInterval < 1) throw new Error('Recurrence interval must be a positive integer.')
     if (!dueAt) throw new Error('Recurring tasks need a due date/time.')
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 
-    if (frequency === 'DAILY') return { frequency: 'DAILY', interval: parsedInterval }
+    if (frequency === 'DAILY') return { frequency: 'DAILY', interval: parsedInterval, timezone }
     if (frequency === 'MONTHLY') {
       const day = Number(monthDay || dueAt.slice(8, 10))
-      return { frequency: 'MONTHLY', interval: parsedInterval, dayOfMonth: day, anchorDayOfMonth: day }
+      return { frequency: 'MONTHLY', interval: parsedInterval, dayOfMonth: day, anchorDayOfMonth: day, timezone }
     }
 
     const selected = weekdays.length ? weekdays : [new Date(dueAt).getDay()]
@@ -44,6 +45,7 @@ export default function TaskEditor({ projects }: { projects: { id: string; title
       interval: parsedInterval,
       weekdays: selected,
       anchorDate: new Date(dueAt).toISOString(),
+      timezone,
     }
   }
 

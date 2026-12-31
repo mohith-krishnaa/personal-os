@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { createReminderAction } from './reminder-actions'
+import { localDateTimeToUtc } from '@/lib/timezone'
 
 export default function ReminderEditor({ tasks }: { tasks: { id: string; title: string }[] }) {
   const [taskId, setTaskId] = useState(tasks[0]?.id ?? '')
@@ -14,7 +15,8 @@ export default function ReminderEditor({ tasks }: { tasks: { id: string; title: 
   async function submit(event: React.FormEvent) {
     event.preventDefault(); setLoading(true); setError(''); setDone(false)
     try {
-      await createReminderAction({ task_id: taskId, remind_at: new Date(remindAt).toISOString(), timezone, channel: 'IN_APP' })
+      const remindAtUtc = localDateTimeToUtc(remindAt, timezone)
+      await createReminderAction({ task_id: taskId, remind_at: remindAtUtc.toISOString(), timezone, channel: 'IN_APP' })
       setRemindAt(''); setDone(true)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create reminder.')
