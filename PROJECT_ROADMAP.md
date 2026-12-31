@@ -129,7 +129,7 @@ PERSONAL OS
 - [x] Review visible foreign-key indexes and add the missing checklist owner/filter index; live query-plan review remains pending.
 - [x] Add user-local timezone/DST semantics: new recurrence rules store an IANA timezone and preserve wall-clock time across DST; reminders convert local input in the selected timezone. Legacy recurrence rules without timezone metadata remain UTC-based.
 - [~] Add regression coverage: SSRF/address filtering, bounded request bodies, reminder timezone validation, and recurrence/reminder DST conversion are covered; broader product-flow integration coverage remains.
-- [x] Verify GitHub Actions on hardening commits `21e02c8` and latest `bdd2e00`; runs `52803990737` and `52983457583` succeeded.
+- [x] Verify GitHub Actions on hardening commits `21e02c8` and `bdd2e00`; runs `52803990737` and `52983457583` succeeded.
 - [x] Add common browser security headers and document the deployed-origin verification; CSP/HSTS are intentionally deferred pending domain review.
 
 ### P2 — Operations and recovery
