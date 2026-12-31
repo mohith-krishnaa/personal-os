@@ -19,9 +19,10 @@
 - Open GitHub issue backlog — not re-verified in this checkpoint.
 - Production-hardening implementation commits: `21e02c8` (security/DB/CI hardening), `bdd2e00` (timezone/DST recurrence and reminders), and `4914427` (final API/service QA hardening). GitHub Actions succeeded for all three (`52803990737`, `52983457583`, `52986520017`). Local checks on `4914427` pass: 47 tests, `npx tsc --noEmit`, `npm run build`, and `npm audit --omit=dev --audit-level=high` (0 vulnerabilities). Earlier hardening commit `21e02c8` also passed `npm ci --dry-run --ignore-scripts`.
 - Hardening work now includes SSRF-safe bounded research fetching, bounded request bodies with shape validation across all API routes, owner-consistency database guards, organization migration repairs, browser security headers, pinned dependencies, timezone/DST-aware recurrence and reminder scheduling, task-update field allowlisting, ownership checks in project/task-child/research services, AI reminder time parsing, and additional regression tests.
+- Deployment setup commit `c4522ed` (`chore: add turnkey Supabase and Vercel deployment setup`) adds `supabase/config.jsonc`, `.env.example`, `/api/health`, `scripts/deploy.ps1`, `scripts/setup-vercel-env.ps1`, npm Supabase/Vercel shortcuts, and `docs/deployment.md`. `vercel` 69.12.0 and `supabase` 3.8.0 are installed globally on this workstation. Local checks pass: 47 tests, `npx tsc --noEmit`, `npm run build`, `npm audit --omit=dev --audit-level=high` (0 vulnerabilities), PowerShell syntax checks, and logged-out preflight error paths. GitHub Actions run `52995552964` succeeded.
 - The hardening migration has not been applied. No linked Supabase project/configuration was available in this workspace, so live schema, backup/PITR, restore, and deployed-header checks remain unverified.
 - New recurrence rules store an IANA timezone and preserve local wall-clock time across DST; legacy rules without timezone metadata continue in UTC. Reminder local input is converted in the selected timezone and lists display in that timezone. AI reminder phrases are converted in the browser timezone.
-- Hosting has not been performed: no Vercel/Supabase deployment credentials, linked project configuration, or required production environment variables exist in this workspace. Local production build succeeds, but a hosted deployment still needs an operator to configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `REMINDER_WORKER_SECRET`/`CRON_SECRET`, apply migrations, and deploy. See `docs/production-hardening.md` for the operator checklist and remaining external checks.
+- Hosting has not been performed: no Vercel/Supabase logins, tokens, linked project configuration, or required production environment variables exist in this workspace. Docker is unavailable, so the local Supabase stack cannot run here. The deployment helper is ready: once `supabase login` and `vercel login` (or `SUPABASE_ACCESS_TOKEN`/`VERCEL_TOKEN`) are available, `npm run deploy:setup -- -ProjectRef <ref> -DbPassword <password> -ApplyMigrations -Prod` links Supabase, dry-runs/applies migrations, writes `.env.local`, pushes Vercel env vars, deploys, and checks `/api/health`. `docs/deployment.md` covers the runbook, Supabase Auth URL configuration, Vercel Hobby cron limitation (5-minute cron needs Pro or an external scheduler), and manual fallback; `docs/production-hardening.md` covers remaining live operator checks.
 
 ## Source-of-truth hierarchy
 
@@ -157,7 +158,7 @@ Branches are not PRs. A Compare & pull request button only means a branch has ch
    - Adaptive suggestions: reschedule overloaded tasks, break down stale tasks
    - Adaptive scheduling page (`/dashboard/adaptive`) with accept-reschedule action
    - API routes: `/api/adaptive/insights`, `/api/adaptive/suggestions`
-9. Production hardening — IN PROGRESS (repository-side QA complete; live Supabase/deployment/operator checks pending)
+9. Production hardening — IN PROGRESS (repository-side QA and deployment automation complete; live Supabase/deployment/operator checks pending)
 
 ## Mind tree
 
@@ -225,6 +226,7 @@ mindmap
       Timezone/DST completion [DONE]
       Expanded tests [DONE in repo]
       API input validation [DONE]
+      Deployment automation [DONE]
       Observability
       Backups/recovery
       Hosted deployment

@@ -17,7 +17,7 @@
 
 **Completed:** Adaptive Scheduling — workload prediction, overload risk detection, productivity patterns, adaptive suggestions (`/dashboard/adaptive`).
 
-**In progress:** Production hardening. Repository code fixes and local verification are underway; live Supabase and deployment sign-off remain outstanding.
+**In progress:** Production hardening. Repository code fixes, local verification, and Supabase/Vercel deployment automation are in place; live Supabase authentication and hosted deployment sign-off remain outstanding because no provider logins are present.
 
 ## Mind map
 
@@ -132,6 +132,7 @@ PERSONAL OS
 - [x] Close remaining local API/service gaps: validate AI chat/tool/research JSON routes with bounded bodies, load AI task context server-side, parse AI reminder times in the user's timezone, allowlist task update fields, and verify project/task-child/research ownership in the service layer.
 - [x] Verify GitHub Actions on hardening commits `21e02c8`, `bdd2e00`, and `4914427`; runs `52803990737`, `52983457583`, and `52986520017` succeeded.
 - [x] Add common browser security headers and document the deployed-origin verification; CSP/HSTS are intentionally deferred pending domain review.
+- [x] Add turnkey Supabase/Vercel deployment setup (`c4522ed`): `supabase/config.jsonc`, `.env.example`, `/api/health`, `scripts/deploy.ps1`, `scripts/setup-vercel-env.ps1`, npm shortcuts, and `docs/deployment.md`. `vercel` 69.12.0 and `supabase` 3.8.0 are installed globally; GitHub Actions run `52995552964` succeeded. Live project link/migration/deploy still requires `supabase login` and `vercel login`.
 
 ### P2 — Operations and recovery
 - [ ] Configure production error monitoring and structured operational alerts.
@@ -154,3 +155,4 @@ PERSONAL OS
 - 2026-12-30: Organization V1, Analytics V1, AI Assistant V1, Research Agent V1, and Adaptive Scheduling reconciled as complete at commit `a15a7fa`; Production hardening started with repository hardening changes. Live database and deployment verification remain pending.
 - 2026-12-31: Recurrence rules created in the dashboard now store the browser IANA timezone and preserve local wall-clock time across DST; legacy rules without timezone metadata remain UTC-based. Reminder wall-clock input and display now use the selected timezone. Live Supabase and deployment checks remain pending.
 - 2026-12-31: Full QA pass fixed remaining API input/service gaps and added regression tests (47 tests passing locally) in commit `4914427`; GitHub Actions run `52986520017` succeeded. Hosting could not be performed because no Vercel/Supabase credentials or production environment configuration are present in the workspace; the deployment remains an operator step.
+- 2026-12-31: Added turnkey Supabase/Vercel deployment automation in commit `c4522ed`; GitHub Actions run `52995552964` succeeded. The workstation now has `vercel` 69.12.0 and `supabase` 3.8.0 installed, but neither CLI is authenticated, so no Supabase project was created/linked and no deployment was made. `docs/deployment.md` documents the one-command flow; live verification still requires provider logins and a database backup before applying migrations.
